@@ -1,0 +1,20 @@
+pipeline {
+  agent any
+  environment {
+    APP_NAME = 'spring-petclinic'
+  }
+  stages {
+    stage('Build') {
+      steps { sh 'mvn clean package' }
+    }
+    stage('Docker Build') {
+      steps { sh 'docker build -f container/Dockerfile -t spring-petclinic:${BUILD_NUMBER} .' }
+    }
+    stage('Deploy') {
+      steps { sh './scripts/deploy.sh dev' }
+    }
+  }
+  post {
+    always { archiveArtifacts artifacts: 'target/*.jar', fingerprint: true }
+  }
+}

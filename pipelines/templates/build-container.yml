@@ -1,0 +1,30 @@
+parameters:
+  vmImage: 'ubuntu-latest'
+  dockerfilePath: ''
+  imageName: ''
+
+jobs:
+- job: BuildContainer
+  displayName: Build, Test, and Package Container
+  pool:
+    vmImage: ${{ parameters.vmImage }}
+  steps:
+  - checkout: self
+
+  - task: Maven@4
+    displayName: Maven Test
+    inputs:
+      mavenPomFile: 'apps/spring-petclinic/pom.xml'
+      goals: 'clean test'
+      publishJUnitResults: true
+      testResultsFiles: '**/surefire-reports/TEST-*.xml'
+      javaHomeOption: 'JDKVersion'
+      jdkVersionOption: '1.17'
+
+  - task: Docker@2
+    displayName: Build Docker Image
+    inputs:
+      command: build
+      Dockerfile: ${{ parameters.dockerfilePath }}
+      buildContext: '.'
+      tags: ${{ parameters.imageName }}

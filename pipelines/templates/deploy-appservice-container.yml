@@ -1,0 +1,28 @@
+parameters:
+  environmentName: ''
+  azureServiceConnection: ''
+  appName: ''
+  resourceGroupName: ''
+  imageName: ''
+
+jobs:
+- deployment: DeployAppServiceContainer
+  displayName: Deploy container to Azure App Service
+  environment: ${{ parameters.environmentName }}
+  pool:
+    vmImage: ubuntu-latest
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - task: AzureCLI@2
+          displayName: Deploy image
+          inputs:
+            azureSubscription: ${{ parameters.azureServiceConnection }}
+            scriptType: bash
+            scriptLocation: inlineScript
+            inlineScript: |
+              az webapp config container set \
+                --name ${{ parameters.appName }} \
+                --resource-group ${{ parameters.resourceGroupName }} \
+                --docker-custom-image-name ${{ parameters.imageName }}

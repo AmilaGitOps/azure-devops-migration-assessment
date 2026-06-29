@@ -1,0 +1,35 @@
+[
+  {
+    "system": "jenkins",
+    "file": "legacy-migration/legacy-ci/jenkins/Jenkinsfile",
+    "findings": [
+      "artifact_publish",
+      "container_build",
+      "deployment",
+      "environment"
+    ],
+    "risk": "medium",
+    "migration_target": "Azure DevOps YAML reusable templates"
+  },
+  {
+    "system": "bamboo",
+    "file": "legacy-migration/legacy-ci/bamboo/bamboo-specs.yml",
+    "findings": [
+      "build_tool",
+      "container_build"
+    ],
+    "risk": "low",
+    "migration_target": "Azure DevOps YAML reusable templates"
+  },
+  {
+    "system": "gitlab",
+    "file": "legacy-migration/legacy-ci/gitlab/.gitlab-ci.yml",
+    "findings": [
+      "container_build",
+      "deployment",
+      "environment"
+    ],
+    "risk": "medium",
+    "migration_target": "Azure DevOps YAML reusable templates"
+  }
+]

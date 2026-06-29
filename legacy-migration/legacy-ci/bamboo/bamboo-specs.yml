@@ -1,0 +1,20 @@
+---
+version: 2
+plan:
+  project-key: DEVOPS
+  key: PETCLINIC
+  name: Spring PetClinic Legacy Build
+stages:
+  - Build and Test:
+      jobs:
+        - Maven Build
+Maven Build:
+  tasks:
+    - checkout
+    - script:
+        - mvn clean test package
+    - script:
+        - docker build -f container/Dockerfile -t spring-petclinic:${bamboo.buildNumber} .
+  artifacts:
+    - name: jar
+      pattern: target/*.jar

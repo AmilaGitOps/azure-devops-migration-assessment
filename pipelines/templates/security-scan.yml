@@ -1,0 +1,14 @@
+parameters:
+  imageName: ''
+
+jobs:
+- job: TrivyScan
+  displayName: Trivy Container Scan
+  pool:
+    vmImage: ubuntu-latest
+  steps:
+  - script: |
+      set -e
+      echo "Install Trivy and scan image: ${{ parameters.imageName }}"
+      echo "trivy image --severity HIGH,CRITICAL --exit-code 1 ${{ parameters.imageName }}"
+    displayName: Trivy scan placeholder

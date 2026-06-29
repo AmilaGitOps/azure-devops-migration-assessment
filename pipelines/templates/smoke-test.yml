@@ -1,0 +1,14 @@
+parameters:
+  url: ''
+
+jobs:
+- job: SmokeTest
+  displayName: Smoke Test
+  pool:
+    vmImage: ubuntu-latest
+  steps:
+  - script: |
+      set -e
+      echo "Checking ${{ parameters.url }}"
+      curl -fsSL "${{ parameters.url }}"
+    displayName: HTTP health check

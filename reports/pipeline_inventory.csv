@@ -1,0 +1,4 @@
+system,file,findings,risk,migration_target
+jenkins,legacy-migration/legacy-ci/jenkins/Jenkinsfile,artifact_publish;container_build;deployment;environment,medium,Azure DevOps YAML reusable templates
+bamboo,legacy-migration/legacy-ci/bamboo/bamboo-specs.yml,build_tool;container_build,low,Azure DevOps YAML reusable templates
+gitlab,legacy-migration/legacy-ci/gitlab/.gitlab-ci.yml,container_build;deployment;environment,medium,Azure DevOps YAML reusable templates

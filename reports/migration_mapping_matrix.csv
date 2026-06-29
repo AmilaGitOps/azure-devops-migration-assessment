@@ -1,0 +1,7 @@
+Legacy Concept,Jenkins,Bamboo,GitLab CI,Azure DevOps Target,GitHub Actions Target,Risk/Notes
+Pipeline definition,Jenkinsfile,bamboo-specs.yml,.gitlab-ci.yml,azure-pipelines.yml,.github/workflows/*.yml,Standardize templates
+Agent/runner,Jenkins node,Bamboo agent,GitLab runner,Agent pool,Runner,Private network requirements
+Secrets,Jenkins credentials,Bamboo variables,Protected variables,Key Vault variable group,OIDC + secrets,Remove hardcoded secrets
+Artifacts,Archived artifacts,Bamboo artifacts,Job artifacts,Pipeline artifacts/ACR,Actions artifacts/ACR,Retention policy needed
+Approval,input step,Manual stage,Protected environment,ADO environment approvals,Environment reviewers,SoD requirement
+Deployment,SSH/script,Bamboo deployment project,deploy job,Deployment stage,Deploy job,Rollback required

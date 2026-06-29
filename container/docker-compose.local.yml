@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: container/Dockerfile
+    container_name: spring-petclinic-app
+    environment:
+      SPRING_PROFILES_ACTIVE: default
+      EXTERNAL_API_URL: http://mock-egress:9000/health
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mock-egress
+    networks:
+      - assessment-net
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: local-ingress
+    ports:
+      - "8088:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+    networks:
+      - assessment-net
+
+  mock-egress:
+    image: hashicorp/http-echo:1.0
+    container_name: mock-egress
+    command: ["-listen=:9000", "-text={\"status\":\"ok\",\"service\":\"mock-egress\"}"]
+    networks:
+      - assessment-net
+
+networks:
+  assessment-net:
+    driver: bridge

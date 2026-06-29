@@ -1,0 +1,101 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pr:
+  branches:
+    include:
+      - main
+
+variables:
+  imageRepository: 'spring-petclinic'
+  dockerfilePath: 'container/Dockerfile'
+  tag: '$(Build.BuildId)-$(Build.SourceVersion)'
+  azureServiceConnection: 'sc-azure-oidc-devops-assessment'
+  acrName: 'acrdevopsassessment'
+  acrLoginServer: 'acrdevopsassessment.azurecr.io'
+
+stages:
+- stage: Build_Test
+  displayName: Build and Test
+  jobs:
+  - template: templates/build-container.yml
+    parameters:
+      vmImage: 'ubuntu-latest'
+      dockerfilePath: '$(dockerfilePath)'
+      imageName: '$(acrLoginServer)/$(imageRepository):$(tag)'
+
+- stage: Security_Scan
+  displayName: Security Scan
+  dependsOn: Build_Test
+  jobs:
+  - template: templates/security-scan.yml
+    parameters:
+      imageName: '$(acrLoginServer)/$(imageRepository):$(tag)'
+
+- stage: Push_Image
+  displayName: Push Image to ACR
+  dependsOn: Security_Scan
+  jobs:
+  - job: Push
+    displayName: Docker Push
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - task: Docker@2
+      displayName: Login to ACR
+      inputs:
+        command: login
+        containerRegistry: 'acr-service-connection'
+    - task: Docker@2
+      displayName: Push image
+      inputs:
+        command: push
+        repository: '$(imageRepository)'
+        tags: |
+          $(tag)
+          latest
+
+- stage: Deploy_Dev
+  displayName: Deploy to Dev
+  dependsOn: Push_Image
+  jobs:
+  - template: templates/deploy-appservice-container.yml
+    parameters:
+      environmentName: 'dev'
+      azureServiceConnection: '$(azureServiceConnection)'
+      appName: 'app-devops-assessment-dev'
+      resourceGroupName: 'rg-devops-assessment-dev'
+      imageName: '$(acrLoginServer)/$(imageRepository):$(tag)'
+
+- stage: Smoke_Test
+  displayName: Smoke Test
+  dependsOn: Deploy_Dev
+  jobs:
+  - template: templates/smoke-test.yml
+    parameters:
+      url: 'https://app-devops-assessment-dev.azurewebsites.net/actuator/health'
+
+- stage: Deploy_Prod
+  displayName: Deploy to Prod
+  dependsOn: Smoke_Test
+  condition: succeeded()
+  jobs:
+  - deployment: DeployProd
+    displayName: Production Deployment with Approval
+    environment: 'prod'
+    pool:
+      name: ado-selfhosted-linux
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - template: templates/deploy-appservice-container.yml
+            parameters:
+              environmentName: 'prod'
+              azureServiceConnection: '$(azureServiceConnection)'
+              appName: 'app-devops-assessment-prod'
+              resourceGroupName: 'rg-devops-assessment-prod'
+              imageName: '$(acrLoginServer)/$(imageRepository):$(tag)'
